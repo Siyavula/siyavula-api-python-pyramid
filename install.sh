@@ -4,12 +4,21 @@ green=`tput setaf 2`
 yellow=`tput setaf 3`
 reset=`tput sgr0`
 
+PYTHON=python3.13
+
+if ! command -v $PYTHON > /dev/null; then
+    echo "${red}$PYTHON is required${reset}"
+    exit 1
+fi
+
 # Create the virtual environment
-if [ -d "venv" ]; then
+python_version_check="import sys; print(sys.version_info[:2])"
+if [ -x "venv/bin/python" ] && [ "$(venv/bin/python -c "$python_version_check")" = "$($PYTHON -c "$python_version_check")" ]; then
     echo "${green}Virtual environment exists${reset}"
 else
     echo "${yellow}Creating Virtual environment${reset}"
-    virtualenv --python=python3.13 venv
+    rm -rf venv
+    $PYTHON -m venv venv
     echo "${green}Virtual environment created${reset}"
 fi
 
